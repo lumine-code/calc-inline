@@ -62,13 +62,13 @@ test("restores user globals when Math shortcuts are turned off", () => {
 });
 
 test("bounds evaluation and result formatting, then permits later input", () => {
-  const evaluate = new Session().begin({ ...defaults, timeout: 15 });
-  assert.match(evaluate("for (;;) {}").error.message, /timed out/);
-  assert.match(
-    evaluate("({toString() { for (;;) {} }})").error.message,
-    /timed out/,
-  );
-  assert.equal(evaluate("6 * 11").text, "66");
+  const evaluate = new Session().begin(defaults);
+  const timeout = new RegExp(`timed out after ${defaults.timeout}ms`);
+  for (const source of ["for (;;) {}", "({toString() { for (;;) {} }})"]) {
+    assert.match(evaluate(source).error.message, timeout);
+    const result = evaluate("6 * 11");
+    assert.equal(result.text, "66", result.error?.message);
+  }
 });
 
 test("formats results even if evaluated code changes the global String binding", () => {

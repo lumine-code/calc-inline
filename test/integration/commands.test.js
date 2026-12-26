@@ -94,7 +94,7 @@ describe("Calc Inline command contracts", () => {
     assert.equal(editor.getText(), "17");
   });
 
-  it("does not offer editing commands in mini or read-only editors", async () => {
+  it("does not offer editing commands in mini or read-only editors", () => {
     const mini = lumine.workspace.buildTextEditor({ mini: true });
     lumine.workspace.getElement().appendChild(mini.getElement());
     assert.equal(
