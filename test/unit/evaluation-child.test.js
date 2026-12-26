@@ -4,7 +4,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const childProcess = require("node:child_process");
 const path = require("node:path");
-const runEvaluationChild = require("./helpers/evaluation-child");
+const runEvaluationChild = require("../helpers/evaluation-child");
 
 test("delayed runtime bootstrap retains the actual VM execution budget", async (t) => {
   const spawn = childProcess.spawn.bind(childProcess);
@@ -20,7 +20,7 @@ test("delayed runtime bootstrap retains the actual VM execution budget", async (
       options,
     ),
   );
-  const source = `const Session=require(${JSON.stringify(path.resolve(__dirname, "../lib/session"))});const evaluate=new Session().begin({start:0,variables:true,math:true,timeout:20});console.log(JSON.stringify(evaluate("6 * 7")));`;
+  const source = `const Session=require(${JSON.stringify(path.resolve(__dirname, "../../lib/session"))});const evaluate=new Session().begin({start:0,variables:true,math:true,timeout:20});console.log(JSON.stringify(evaluate("6 * 7")));`;
   const result = await runEvaluationChild(source);
   assert.equal(result.error, undefined, result.error?.message);
   assert.equal(result.status, 0, result.stderr);

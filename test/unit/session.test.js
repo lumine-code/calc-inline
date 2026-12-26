@@ -2,8 +2,8 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const Session = require("../lib/session");
-const { calculateEdits } = require("../lib/edits");
+const Session = require("../../lib/session");
+const { calculateEdits } = require("../../lib/edits");
 
 const defaults = { start: 0, variables: true, math: true, timeout: 100 };
 

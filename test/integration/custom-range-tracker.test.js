@@ -1,11 +1,12 @@
 "use strict";
+const { describe, beforeEach, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 
 describe("Calc Inline with custom range tracking", () => {
   let editor;
   let buffer;
 
   beforeEach(async () => {
-    jasmine.useRealClock();
     await lumine.packages.activatePackage("language-text");
     await lumine.packages.activatePackage("calc-inline");
     editor = await lumine.workspace.open();
@@ -74,15 +75,15 @@ describe("Calc Inline with custom range tracking", () => {
       await command(action);
 
       const expected = `let#span ${first}\nlet#width ${second}`;
-      expect(editor.getText()).toBe(expected);
-      expect(texts).toEqual([`let#span ${first}\nlet#width 9 + 6`, expected]);
-      expect(marker.getRange()).toEqual(buffer.getRange());
-      expect(marker.isValid()).toBe(true);
-      expect(errors()).toEqual([]);
+      assert.equal(editor.getText(), expected);
+      assert.deepEqual(texts, [`let#span ${first}\nlet#width 9 + 6`, expected]);
+      assert.deepEqual(marker.getRange(), buffer.getRange());
+      assert.equal(marker.isValid(), true);
+      assert.deepEqual(errors(), []);
       editor.undo();
-      expect(editor.getText()).toBe(original);
+      assert.equal(editor.getText(), original);
       editor.redo();
-      expect(editor.getText()).toBe(expected);
+      assert.equal(editor.getText(), expected);
     });
 
     it(`${action} restores the cursor after tracking multiple whole-document edits`, async () => {
@@ -95,13 +96,13 @@ describe("Calc Inline with custom range tracking", () => {
 
       await command(action);
 
-      expect(editor.getText()).toBe(`${expectedFirst}\n${expectedSecond}`);
-      expect(texts).toEqual([
+      assert.equal(editor.getText(), `${expectedFirst}\n${expectedSecond}`);
+      assert.deepEqual(texts, [
         `${expectedFirst}\n9 + 6`,
         `${expectedFirst}\n${expectedSecond}`,
       ]);
-      expect(editor.getCursorBufferPosition()).toEqual([1, 1]);
-      expect(errors()).toEqual([]);
+      assert.deepEqual(editor.getCursorBufferPosition().toArray(), [1, 1]);
+      assert.deepEqual(errors(), []);
     });
   }
 
@@ -114,8 +115,8 @@ describe("Calc Inline with custom range tracking", () => {
     await lumine.packages.deactivatePackage("calc-inline");
     await pending;
 
-    expect(buffer.getTextSnapshot().equals(original)).toBe(true);
-    expect(texts).toEqual([]);
-    expect(errors()).toEqual([]);
+    assert.equal(buffer.getTextSnapshot().equals(original), true);
+    assert.deepEqual(texts, []);
+    assert.deepEqual(errors(), []);
   });
 });

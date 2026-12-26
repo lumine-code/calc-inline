@@ -1,4 +1,6 @@
 "use strict";
+const { describe, beforeEach, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 
 describe("Calc Inline command contracts", () => {
   beforeEach(async () => {
@@ -9,7 +11,7 @@ describe("Calc Inline command contracts", () => {
   let surface;
 
   beforeEach(async () => {
-    jasmine.attachToDOM(lumine.views.getView(lumine.workspace));
+    window.attachToDOM(lumine.views.getView(lumine.workspace));
     editor = await lumine.workspace.open();
     surface = lumine.views.getView(editor);
     for (const [key, value] of Object.entries({
@@ -37,10 +39,10 @@ describe("Calc Inline command contracts", () => {
     editor.setText(original);
     editor.setCursorBufferPosition([3, 2]);
     await command("evaluate");
-    expect(editor.getText()).toBe("7 * 9 = 63\n// note\n\n_1 + 4 = 67");
-    expect(editor.getCursorBufferPosition()).toEqual([3, 2]);
+    assert.equal(editor.getText(), "7 * 9 = 63\n// note\n\n_1 + 4 = 67");
+    assert.deepEqual(editor.getCursorBufferPosition().toArray(), [3, 2]);
     editor.undo();
-    expect(editor.getText()).toBe(original);
+    assert.equal(editor.getText(), original);
   });
 
   it("replaces selected ranges without touching surrounding text", async () => {
@@ -56,7 +58,7 @@ describe("Calc Inline command contracts", () => {
       ],
     ]);
     await command("replace");
-    expect(editor.getText()).toBe("left 72 right\nnext 9 end");
+    assert.equal(editor.getText(), "left 72 right\nnext 9 end");
   });
 
   it("orders selection variables by document position", async () => {
@@ -73,33 +75,36 @@ describe("Calc Inline command contracts", () => {
       ],
     ]);
     await command("replace");
-    expect(editor.getText()).toBe("4\n9");
+    assert.equal(editor.getText(), "4\n9");
   });
 
   it("requires saved editor focus for application menu actions", async () => {
     editor.setText("max(13, 17)");
     editor.selectAll();
     await command("replace", lumine.views.getView(lumine.workspace));
-    expect(editor.getText()).toBe("max(13, 17)");
-    expect(
+    assert.equal(editor.getText(), "max(13, 17)");
+    assert.equal(
       lumine.commands.canDispatch(
         lumine.workspace.getElement(),
         "calc-inline:replace",
       ),
-    ).toBe(false);
+      false,
+    );
     await command("replace", surface);
-    expect(editor.getText()).toBe("17");
+    assert.equal(editor.getText(), "17");
   });
 
   it("does not offer editing commands in mini or read-only editors", async () => {
     const mini = lumine.workspace.buildTextEditor({ mini: true });
     lumine.workspace.getElement().appendChild(mini.getElement());
-    expect(
+    assert.equal(
       lumine.commands.canDispatch(mini.getElement(), "calc-inline:replace"),
-    ).toBe(false);
+      false,
+    );
     mini.destroy();
     editor.setReadOnly(true);
-    expect(lumine.commands.canDispatch(surface, "calc-inline:replace")).toBe(
+    assert.equal(
+      lumine.commands.canDispatch(surface, "calc-inline:replace"),
       false,
     );
   });
@@ -110,33 +115,33 @@ describe("Calc Inline command contracts", () => {
     const other = await lumine.workspace.open();
     other.setText("untouched");
     await command("replace", surface);
-    expect(editor.getText()).toBe("42");
-    expect(other.getText()).toBe("untouched");
+    assert.equal(editor.getText(), "42");
+    assert.equal(other.getText(), "untouched");
   });
 
   it("numbers empty document rows and keeps the trailing newline", async () => {
     lumine.config.set("calc-inline.countStartIndex", 12);
     editor.setText("\n\n");
     await command("count");
-    expect(editor.getText()).toBe("12\n13\n");
+    assert.equal(editor.getText(), "12\n13\n");
   });
 
   it("honours disabled whole-document mode", async () => {
     lumine.config.set("calc-inline.evaluateAllOnEmptySelection", false);
     editor.setText("4 * 4\n5 * 5");
     await command("replace");
-    expect(editor.getText()).toBe("4 * 4\n5 * 5");
+    assert.equal(editor.getText(), "4 * 4\n5 * 5");
   });
 
   it("keeps unsuccessful expressions and computes later valid input", async () => {
     editor.setText("missingValue\n16 / 4\nnull\nfalse");
     await command("replace");
-    expect(editor.getText()).toBe("missingValue\n4\nnull\nfalse");
+    assert.equal(editor.getText(), "missingValue\n4\nnull\nfalse");
     const errors = lumine.notifications
       .getNotifications()
       .filter((notification) => notification.getType() === "error");
-    expect(errors.length).toBe(1);
-    expect(errors[0].getDetail()).toContain("ReferenceError");
+    assert.equal(errors.length, 1);
+    assert.ok(errors[0].getDetail().includes("ReferenceError"));
   });
 
   it("interrupts slow evaluation and slow result formatting", async () => {
@@ -148,13 +153,14 @@ describe("Calc Inline command contracts", () => {
       editor.setText(source);
       editor.selectAll();
       await command("replace");
-      expect(editor.getText()).toBe(source);
+      assert.equal(editor.getText(), source);
     }
-    expect(
+    assert.equal(
       lumine.notifications
         .getNotifications()
         .filter((notification) => notification.getType() === "error").length,
-    ).toBe(2);
+      2,
+    );
   });
 
   it("creates fresh execution state after reactivation", async () => {
@@ -166,6 +172,6 @@ describe("Calc Inline command contracts", () => {
     editor.setText("typeof remembered");
     editor.selectAll();
     await command("replace");
-    expect(editor.getText()).toBe("undefined");
+    assert.equal(editor.getText(), "undefined");
   });
 });

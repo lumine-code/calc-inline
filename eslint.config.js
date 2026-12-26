@@ -41,17 +41,6 @@ module.exports = [
       "n/no-extraneous-require": "off",
     },
   },
-  {
-    files: ["spec/**", "**/*-spec.js"],
-    languageOptions: {
-      globals: { ...globals.jasmine },
-    },
-    rules: {
-      "n/no-missing-require": "off",
-      "n/no-unpublished-require": "off",
-      "n/no-extraneous-require": "off",
-    },
-  },
   // Must be last so lint rules never conflict with Prettier.
   prettier,
 ];
